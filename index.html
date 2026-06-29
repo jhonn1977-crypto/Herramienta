@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SpockTool - Herramientas Eléctricas</title>
+    <style>
+        /* ===== ESTILOS GLOBALES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ===== BARRA DE NAVEGACIÓN ===== */
+        .app-header {
+            background: #1a237e;
+            color: white;
+            padding: 16px 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0;
+        }
+
+        .app-header h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .app-header .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .app-header .back-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .app-header .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .app-header .header-actions button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .app-header .header-actions button:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* ===== PANTALLAS ===== */
+        .screen {
+            display: none;
+            background: white;
+            border-radius: 0 0 12px 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            min-height: 500px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* ===== MENÚ PRINCIPAL ===== */
+        .menu-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 2px solid transparent;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .menu-card .icon {
+            font-size: 36px;
+            width: 50px;
+            text-align: center;
+        }
+
+        .menu-card .info {
+            flex: 1;
+        }
+
+        .menu-card .info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .menu-card .info p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .menu-card .arrow {
+            color: #999;
+            font-size: 20px;
+        }
+
+        /* Colores por categoría */
+        .menu-card.motor {
+            border-left: 4px solid #1976d2;
+        }
+        .menu-card.motor .icon {
+            color: #1976d2;
+        }
+
+        .menu-card.ecuacion {
+            border-left: 4px solid #388e3c;
+        }
+        .menu-card.ecuacion .icon {
+            color: #388e3c;
+        }
+
+        .menu-card.conversor {
+            border-left: 4px solid #f57c00;
+        }
+        .menu-card.conversor .icon {
+            color: #f57c00;
+        }
+
+        .menu-card.color {
+            border-left: 4px solid #7b1fa2;
+        }
+        .menu-card.color .icon {
+            color: #7b1fa2;
+        }
+
+        .footer-credit {
+            margin-top: 20px;
+            padding: 12px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 12px;
+            color: #1565c0;
+        }
+
+        /* ===== FORMULARIOS ===== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 4px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.2s;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1976d2;
+        }
+
+        .form-group .input-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: #1976d2;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #1565c0;
+        }
+
+        .btn-success {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #1b5e20;
+        }
+
+        .btn-orange {
+            background: #e65100;
+            color: white;
+        }
+
+        .btn-orange:hover {
+            background: #bf360c;
+        }
+
+        .btn-purple {
+            background: #6a1b9a;
+            color: white;
+        }
+
+        .btn-purple:hover {
+            background: #4a148c;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #1976d2;
+            color: #1976d2;
+        }
+
+        .btn-outline:hover {
+            background: #1976d2;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background: #c62828;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b71c1c;
+        }
+
+        /* ===== TARJETAS DE RESULTADOS ===== */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e8e8e8;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .card-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .card-value.blue {
+            color: #1976d2;
+        }
+        .card-value.orange {
+            color: #e65100;
+        }
+        .card-value.red {
+            color: #c62828;
+        }
+        .card-value.purple {
+            color: #6a1b9a;
+        }
+        .card-value.green {
+            color: #2e7d32;
+        }
+
+        .result-card {
+            background: #e8f5e9;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .result-card .result-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 12px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #1565c0;
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        /* ===== ECUACIÓN LÍNEA RECTA ===== */
+        .equation-display {
+            background: #e8f5e9;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 12px 0;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+
+        .equation-detail {
+            font-size: 14px;
+            color: #555;
+            margin-top: 4px;
+        }
+
+        .result-display {
+            background: #fff3e0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #e65100;
+        }
+
+        /* ===== CONVERSOR ===== */
+        .converter-swap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 0;
+        }
+
+        .converter-swap button {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #f57c00;
+            padding: 4px 16px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .converter-swap button:hover {
+            background: #fff3e0;
+        }
+
+        /* ===== IDENTIFICADOR DE COLORES CON CÁMARA ===== */
+        .camera-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            aspect-ratio: 4/3;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .camera-container canvas {
+            display: none;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            pointer-events: none;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.3);
+        }
+
+        .camera-overlay .label {
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2px 12px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .camera-placeholder {
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .camera-placeholder .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .camera-placeholder p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .camera-controls .btn {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .color-result-detected {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #f3e5f5;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            gap: 16px;
+        }
+
+        .color-result-detected .color-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            border: 3px solid #333;
+            flex-shrink: 0;
+        }
+
+        .color-result-detected .color-info {
+            flex: 1;
+        }
+
+        .color-result-detected .color-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4a148c;
+        }
+
+        .color-result-detected .color-confidence {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .color-usage {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .color-legend {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .color-legend-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px 10px;
+            background: #333;
+            border-radius: 6px;
+            min-width: 40px;
+        }
+
+        .color-legend-item .dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .color-legend-item .label {
+            color: white;
+            font-size: 10px;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-indicator.active {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status-indicator.inactive {
+            background: #f44336;
+            color: white;
+        }
+
+        .status-indicator .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* ===== SCROLL ===== */
+        .scrollable {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 10px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-card {
+                padding: 14px;
+            }
+
+            .menu-card .icon {
+                font-size: 28px;
+                width: 40px;
+            }
+
+            .app-header h1 {
+                font-size: 18px;
+            }
+
+            .color-result-detected {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .color-result-detected .color-preview {
+                margin-bottom: 8px;
+            }
+
+            .camera-overlay {
+                width: 80px;
+                height: 80px;
+            }
+
+            .camera-controls .btn {
+                font-size: 13px;
+                padding: 10px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="app">
+
+        <!-- ===== HEADER ===== -->
+        <header class="app-header">
+            <button class="back-btn" id="backBtn" onclick="goBack()">←</button>
+            <h1 id="headerTitle">SpockTool</h1>
+            <div class="header-actions">
+                <button id="resetBtn" onclick="resetScreen()" title="Resetear" style="display:none;">⟳</button>
+            </div>
+        </header>
+
+        <!-- ===== PANTALLA: MENÚ PRINCIPAL ===== -->
+        <div class="screen active" id="screen-menu">
+            <div class="menu-grid">
+
+                <div class="menu-card motor" onclick="navigateTo('motor')">
+                    <div class="icon">⚡</div>
+                    <div class="info">
+                        <h3>Calculadora Motor Trifásico</h3>
+                        <p>Contactor, Relé Térmico y Cable</p>
+                    </div>
+                    <div class="arrow">→</div>
+                </div>
+
+                <div class="menu-card ecuacion" onclick="navigateTo('ecuacion')">
+                    <div class="icon">📈</div>
+                    <div class="info">
+                        <h3>Ecuación de Línea Recta</h3>
+                        <p>Calcular Y = mX + b</p>
+                    </div>
+                    <div class="arrow">→</div>
+                </div>
+
+                <div class="menu-card conversor" onclick="navigateTo('conversor')">
+                    <div class="icon">🔄</div>
+                    <div class="info">
+                        <h3>Conversor de Unidades</h3>
+                        <p>Presión, Potencia, Torque, Temperatura</p>
+                    </div>
+                    <div class="arrow">→</div>
+                </div>
+
+                <div class="menu-card color" onclick="navigateTo('color')">
+                    <div class="icon">🎨</div>
+                    <div class="info">
+                        <h3>Identificador de Colores</h3>
+                        <p>Para personas daltónicas - cables eléctricos</p>
+                    </div>
+                    <div class="arrow">→</div>
+                </div>
+
+            </div>
+
+            <div class="footer-credit">
+                💡 Design by JR 🖖
+            </div>
+        </div>
+
+        <!-- ===== PANTALLA: MOTOR TRIFÁSICO ===== -->
+        <div class="screen" id="screen-motor">
+            <h2 style="color:#1976d2; margin-bottom:16px;">🧮 Calculadora Motor Trifásico</h2>
+
+            <div class="card">
+                <div class="form-group">
+                    <label>Corriente de Placa (A)</label>
+                    <input type="number" id="motorCorriente" placeholder="Ej: 8.5" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Tensión (V)</label>
+                    <input type="number" id="motorTension" value="440" step="1">
+                </div>
+                <div class="form-group">
+                    <label>Distancia (metros)</label>
+                    <input type="number" id="motorDistancia" value="30" step="1">
+                </div>
+                <div class="form-group">
+                    <label>Potencia (HP o kW) - Opcional</label>
+                    <input type="number" id="motorPotencia" placeholder="Ej: 5.5" step="0.1">
+                </div>
+
+                <button class="btn btn-primary" onclick="calcularMotor()">🔢 CALCULAR COMPONENTES</button>
+            </div>
+
+            <div id="motorResults" style="display:none;">
+                <div class="result-card">
+                    <div class="result-title">📊 Resultados del Cálculo</div>
+
+                    <div class="card">
+                        <div class="card-title">⚡ Corriente de Placa</div>
+                        <div class="card-value blue" id="motorResultCorriente">0 A</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🔌 Contactor Recomendado</div>
+                        <div class="card-value orange" id="motorResultContactor">-</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🛡️ Relé Térmico</div>
+                        <div class="card-value red" id="motorResultRele">-</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🔋 Cable Recomendado</div>
+                        <div class="card-value purple" id="motorResultCable">-</div>
+                    </div>
+
+                    <div class="info-box">
+                        ⚠️ Nota: Los cálculos son referenciales. Verificar según normativa local.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PANTALLA: ECUACIÓN LÍNEA RECTA ===== -->
+        <div class="screen" id="screen-ecuacion">
+            <h2 style="color:#388e3c; margin-bottom:16px;">📈 Ecuación de Línea Recta</h2>
+
+            <div class="card">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>X1</label>
+                        <input type="number" id="x1" step="any" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>X2</label>
+                        <input type="number" id="x2" step="any" placeholder="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Y1</label>
+                        <input type="number" id="y1" step="any" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Y2</label>
+                        <input type="number" id="y2" step="any" placeholder="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Unidades para X</label>
+                    <input type="text" id="xUnits" value="unidades" placeholder="ej: m, cm, psi">
+                </div>
+                <div class="form-group">
+                    <label>Unidades para Y</label>
+                    <input type="text" id="yUnits" value="unidades" placeholder="ej: A, V, kPa">
+                </div>
+
+                <button class="btn btn-success" onclick="calcularEcuacion()">📐 CALCULAR ECUACIÓN</button>
+            </div>
+
+            <div id="ecuacionResults" style="display:none;">
+                <div class="result-card" style="background:#e8f5e9;">
+                    <div class="result-title">📐 Ecuación Calculada</div>
+                    <div class="equation-display" id="ecuacionDisplay">Y = mX + b</div>
+                    <div class="equation-detail" id="ecuacionDetalle">Pendiente (m): 0.0000 unidades/unidades | Intercepto (b): 0.0000 unidades</div>
+                </div>
+
+                <div class="card" style="margin-top:16px;">
+                    <div class="form-group">
+                        <label>Calcular Y (para un valor de X)</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="number" id="calcX" step="any" placeholder="Valor de X" style="flex:1;">
+                            <button class="btn btn-success btn-sm" onclick="calcularY()">Y</button>
+                        </div>
+                    </div>
+                    <div id="resultadoY" class="result-display" style="display:none;">Y = 0.0000 unidades</div>
+                </div>
+
+                <div class="card">
+                    <div class="form-group">
+                        <label>Calcular X (para un valor de Y)</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="number" id="calcY" step="any" placeholder="Valor de Y" style="flex:1;">
+                            <button class="btn btn-success btn-sm" onclick="calcularX()">X</button>
+                        </div>
+                    </div>
+                    <div id="resultadoX" class="result-display" style="display:none;">X = 0.0000 unidades</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PANTALLA: CONVERSOR DE UNIDADES ===== -->
+        <div class="screen" id="screen-conversor">
+            <h2 style="color:#f57c00; margin-bottom:16px;">🔄 Conversor de Unidades</h2>
+
+            <div class="card">
+                <div class="form-group">
+                    <label>Tipo de Unidad</label>
+                    <select id="converterCategory" onchange="cambiarCategoria()">
+                        <option value="presion">Presión</option>
+                        <option value="potencia">Potencia</option>
+                        <option value="torque">Torque</option>
+                        <option value="temperatura">Temperatura</option>
+                        <option value="longitud">Longitud</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Valor a convertir</label>
+                    <input type="number" id="converterInput" step="any" placeholder="Ingrese un valor" oninput="convertirUnidades()">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>De</label>
+                        <select id="fromUnit" onchange="convertirUnidades()"></select>
+                    </div>
+                    <div class="form-group" style="display:flex; align-items:center; justify-content:center; padding-top:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="intercambiarUnidades()" style="width:auto;">⇄</button>
+                    </div>
+                    <div class="form-group">
+                        <label>A</label>
+                        <select id="toUnit" onchange="convertirUnidades()"></select>
+                    </div>
+                </div>
+
+                <button class="btn btn-orange" onclick="convertirUnidades()">🔄 CONVERTIR</button>
+            </div>
+
+            <div id="converterResult" style="display:none;">
+                <div class="result-card" style="background:#fff3e0;">
+                    <div class="result-title">📊 Resultado</div>
+                    <div style="font-size:28px; font-weight:700; color:#e65100;" id="converterResultValue">0.000000</div>
+                    <div style="font-size:14px; color:#666; margin-top:4px;" id="converterResultUnit">unidad</div>
+                    <div style="font-size:12px; color:#999; margin-top:8px; font-style:italic;" id="converterFormula">Fórmula</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PANTALLA: IDENTIFICADOR DE COLORES CON CÁMARA ===== -->
+        <div class="screen" id="screen-color">
+            <h2 style="color:#7b1fa2; margin-bottom:16px;">🎨 Identificador de Colores</h2>
+
+            <!-- Contenedor de la cámara -->
+            <div class="camera-container" id="cameraContainer">
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas"></canvas>
+                <div class="camera-overlay" id="cameraOverlay">
+                    <span class="label">🔍 Zona de Análisis</span>
+                </div>
+                <div class="camera-placeholder" id="cameraPlaceholder">
+                    <div class="icon">📷</div>
+                    <p>Iniciando cámara...</p>
+                </div>
+            </div>
+
+            <!-- Controles de la cámara -->
+            <div class="camera-controls">
+                <button class="btn btn-purple" id="btnStartCamera" onclick="startCamera()">
+                    📷 Iniciar Cámara
+                </button>
+                <button class="btn btn-danger" id="btnStopCamera" onclick="stopCamera()" style="display:none;">
+                    ⏹ Detener
+                </button>
+                <button class="btn btn-outline" id="btnToggleAnalysis" onclick="toggleAnalysis()" style="display:none;">
+                    ⏸ Pausar Análisis
+                </button>
+            </div>
+
+            <!-- Estado -->
+            <div style="margin-bottom:12px;">
+                <span id="cameraStatus" class="status-indicator inactive">
+                    <span class="dot"></span>
+                    Cámara inactiva
+                </span>
+            </div>
+
+            <!-- Resultado de la detección -->
+            <div id="colorResult">
+                <div class="color-result-detected">
+                    <div class="color-preview" id="colorPreview" style="background:#888;"></div>
+                    <div class="color-info">
+                        <div class="color-name" id="colorName">Esperando... (?)</div>
+                        <div class="color-confidence" id="colorConfidence">Confianza: 0.0%</div>
+                        <div style="font-size:12px; color:#999;" id="colorRgb">RGB: --</div>
+                    </div>
+                </div>
+
+                <div class="color-usage" id="colorUsage">
+                    <strong>Uso:</strong> Acerca la cámara a un cable
+                </div>
+
+                <div class="color-legend">
+                    <div class="color-legend-item">
+                        <div class="dot" style="background:#ff0000;"></div>
+                        <span class="label">R</span>
+                    </div>
+                    <div class="color-legend-item">
+                        <div class="dot" style="background:#ffff00;"></div>
+                        <span class="label">Y</span>
+                    </div>
+                    <div class="color-legend-item">
+                        <div class="dot" style="background:#0000ff;"></div>
+                        <span class="label">B</span>
+                    </div>
+                    <div class="color-legend-item">
+                        <div class="dot" style="background:#00ff00;"></div>
+                        <span class="label">G</span>
+                    </div>
+                    <div class="color-legend-item">
+                        <div class="dot" style="background:#000000;"></div>
+                        <span class="label">N</span>
+                    </div>
+                    <div class="color-legend-item">
+                        <div class="dot" style="background:#ffffff; border-color:#ccc;"></div>
+                        <span class="label">W</span>
+                    </div>
+                    <div class="color-legend-item">
+                        <div class="dot" style="background:#808080;"></div>
+                        <span class="label">GY</span>
+                    </div>
+                    <div class="color-legend-item">
+                        <div class="dot" style="background:#9c27b0;"></div>
+                        <span class="label">V</span>
+                    </div>
+                    <div class="color-legend-item">
+                        <div class="dot" style="background:#ff9800;"></div>
+                        <span class="label">O</span>
+                    </div>
+                    <div class="color-legend-item">
+                        <div class="dot" style="background:#795548;"></div>
+                        <span class="label">BR</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin-top:16px;">
+                🧠 Sistema IA para Daltónicos - Identifica colores de cables eléctricos en tiempo real
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // ===== VARIABLES GLOBALES =====
+        // ============================================================
+        let currentScreen = 'menu';
+        let history = [];
+
+        // Variables de cámara
+        let stream = null;
+        let isCameraRunning = false;
+        let isAnalyzing = true;
+        let analysisInterval = null;
+        let videoElement = null;
+        let canvasElement = null;
+        let ctx = null;
+
+        // ============================================================
+        // ===== NAVEGACIÓN =====
+        // ============================================================
+        function navigateTo(screen) {
+            if (currentScreen !== 'menu') {
+                history.push(currentScreen);
+            }
+            showScreen(screen);
+        }
+
+        function showScreen(screen) {
+            // Detener cámara si cambiamos de pantalla
+            if (screen !== 'color' && isCameraRunning) {
+                stopCamera();
+            }
+
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            document.getElementById('screen-' + screen).classList.add('active');
+            currentScreen = screen;
+
+            const titles = {
+                'menu': 'SpockTool',
+                'motor': '⚡ Motor Trifásico',
+                'ecuacion': '📈 Línea Recta',
+                'conversor': '🔄 Conversor',
+                'color': '🎨 Identificador'
+            };
+            document.getElementById('headerTitle').textContent = titles[screen] || 'SpockTool';
+
+            const backBtn = document.getElementById('backBtn');
+            backBtn.style.display = (screen === 'menu') ? 'none' : 'block';
+
+            const resetBtn = document.getElementById('resetBtn');
+            resetBtn.style.display = (screen !== 'menu') ? 'inline-block' : 'none';
+        }
+
+        function goBack() {
+            if (isCameraRunning) {
+                stopCamera();
+            }
+            if (history.length > 0) {
+                const prev = history.pop();
+                showScreen(prev);
+            } else {
+                showScreen('menu');
+            }
+        }
+
+        function resetScreen() {
+            if (currentScreen === 'motor') resetMotor();
+            else if (currentScreen === 'ecuacion') resetEcuacion();
+            else if (currentScreen === 'conversor') resetConversor();
+            else if (currentScreen === 'color') resetColor();
+        }
+
+        // ============================================================
+        // ===== MOTOR TRIFÁSICO =====
+        // ============================================================
+        function resetMotor() {
+            document.getElementById('motorCorriente').value = '';
+            document.getElementById('motorTension').value = '440';
+            document.getElementById('motorDistancia').value = '30';
+            document.getElementById('motorPotencia').value = '';
+            document.getElementById('motorResults').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'none';
+        }
+
+        function calcularMotor() {
+            const corriente = parseFloat(document.getElementById('motorCorriente').value);
+            const tension = parseFloat(document.getElementById('motorTension').value) || 440;
+            const distancia = parseFloat(document.getElementById('motorDistancia').value) || 30;
+
+            if (!corriente || corriente <= 0) {
+                alert('Ingrese una corriente válida');
+                return;
+            }
+
+            const corrienteDiseno = corriente * 1.25;
+
+            let contactor = '';
+            if (corrienteDiseno <= 9) contactor = 'Contactor 9A (LC1-D09)';
+            else if (corrienteDiseno <= 12) contactor = 'Contactor 12A (LC1-D12)';
+            else if (corrienteDiseno <= 18) contactor = 'Contactor 18A (LC1-D18)';
+            else if (corrienteDiseno <= 25) contactor = 'Contactor 25A (LC1-D25)';
+            else if (corrienteDiseno <= 32) contactor = 'Contactor 32A (LC1-D32)';
+            else if (corrienteDiseno <= 40) contactor = 'Contactor 40A (LC1-D40)';
+            else if (corrienteDiseno <= 50) contactor = 'Contactor 50A (LC1-D50)';
+            else if (corrienteDiseno <= 65) contactor = 'Contactor 65A (LC1-D65)';
+            else if (corrienteDiseno <= 80) contactor = 'Contactor 80A (LC1-D80)';
+            else if (corrienteDiseno <= 95) contactor = 'Contactor 95A (LC1-D95)';
+            else contactor = 'Contactor 115A (LC1-D115) o superior';
+
+            let rele = '';
+            if (corriente <= 1.3) rele = 'Rele Termico 0.9-1.3A (LRD-08)';
+            else if (corriente <= 1.8) rele = 'Rele Termico 1.3-1.8A (LRD-14)';
+            else if (corriente <= 2.5) rele = 'Rele Termico 1.8-2.5A (LRD-21)';
+            else if (corriente <= 4.0) rele = 'Rele Termico 2.5-4A (LRD-32)';
+            else if (corriente <= 6.0) rele = 'Rele Termico 4-6A (LRD-35)';
+            else if (corriente <= 9.0) rele = 'Rele Termico 6-9A (LRD-42)';
+            else if (corriente <= 12.0) rele = 'Rele Termico 9-12A (LRD-52)';
+            else if (corriente <= 18.0) rele = 'Rele Termico 12-18A (LRD-62)';
+            else if (corriente <= 25.0) rele = 'Rele Termico 18-25A (LRD-72)';
+            else if (corriente <= 32.0) rele = 'Rele Termico 25-32A (LRD-82)';
+            else if (corriente <= 40.0) rele = 'Rele Termico 32-40A (LRD-93)';
+            else rele = 'Rele Termico especial para ' + corriente.toFixed(1) + 'A';
+
+            let awg = '';
+            if (corriente <= 15) awg = '14';
+            else if (corriente <= 20) awg = '12';
+            else if (corriente <= 30) awg = '10';
+            else if (corriente <= 40) awg = '8';
+            else if (corriente <= 55) awg = '6';
+            else if (corriente <= 70) awg = '4';
+            else if (corriente <= 85) awg = '3';
+            else if (corriente <= 95) awg = '2';
+            else if (corriente <= 110) awg = '1';
+            else if (corriente <= 125) awg = '1/0';
+            else if (corriente <= 145) awg = '2/0';
+            else if (corriente <= 165) awg = '3/0';
+            else awg = '4/0';
+
+            const awgData = {
+                '14': { resistencia: 8.45, mm2: 2.08 },
+                '12': { resistencia: 5.32, mm2: 3.31 },
+                '10': { resistencia: 3.35, mm2: 5.26 },
+                '8': { resistencia: 2.10, mm2: 8.37 },
+                '6': { resistencia: 1.32, mm2: 13.3 },
+                '4': { resistencia: 0.83, mm2: 21.2 },
+                '3': { resistencia: 0.66, mm2: 26.7 },
+                '2': { resistencia: 0.53, mm2: 33.6 },
+                '1': { resistencia: 0.42, mm2: 42.4 },
+                '1/0': { resistencia: 0.33, mm2: 53.5 },
+                '2/0': { resistencia: 0.26, mm2: 67.4 },
+                '3/0': { resistencia: 0.21, mm2: 85.0 },
+                '4/0': { resistencia: 0.17, mm2: 107.0 }
+            };
+
+            const awgList = ['14', '12', '10', '8', '6', '4', '3', '2', '1', '1/0', '2/0', '3/0', '4/0'];
+            let idx = awgList.indexOf(awg);
+            let caida = 0;
+            let awgFinal = awg;
+
+            while (idx < awgList.length) {
+                const data = awgData[awgList[idx]];
+                if (!data) break;
+                const r = data.resistencia;
+                caida = (1.732 * corriente * distancia * r) / (tension * 1000) * 100;
+                if (caida <= 3.0) {
+                    awgFinal = awgList[idx];
+                    break;
+                }
+                idx++;
+                if (idx >= awgList.length) {
+                    awgFinal = awgList[awgList.length - 1];
+                    const lastData = awgData[awgFinal];
+                    caida = (1.732 * corriente * distancia * lastData.resistencia) / (tension * 1000) * 100;
+                }
+            }
+
+            const mm2 = awgData[awgFinal]?.mm2 || 0;
+            const cable = `Cable AWG ${awgFinal} (${mm2.toFixed(1)} mm²) - Caída: ${caida.toFixed(2)}%`;
+
+            document.getElementById('motorResultCorriente').textContent = corriente.toFixed(2) + ' A';
+            document.getElementById('motorResultContactor').textContent = contactor;
+            document.getElementById('motorResultRele').textContent = rele;
+            document.getElementById('motorResultCable').textContent = cable;
+            document.getElementById('motorResults').style.display = 'block';
+            document.getElementById('resetBtn').style.display = 'inline-block';
+        }
+
+        // ============================================================
+        // ===== ECUACIÓN LÍNEA RECTA =====
+        // ============================================================
+        let pendiente = 0;
+        let intercepto = 0;
+        let ecuacionCalculada = false;
+
+        function resetEcuacion() {
+            document.getElementById('x1').value = '';
+            document.getElementById('x2').value = '';
+            document.getElementById('y1').value = '';
+            document.getElementById('y2').value = '';
+            document.getElementById('xUnits').value = 'unidades';
+            document.getElementById('yUnits').value = 'unidades';
+            document.getElementById('calcX').value = '';
+            document.getElementById('calcY').value = '';
+            document.getElementById('ecuacionResults').style.display = 'none';
+            document.getElementById('resultadoY').style.display = 'none';
+            document.getElementById('resultadoX').style.display = 'none';
+            ecuacionCalculada = false;
+            document.getElementById('resetBtn').style.display = 'none';
+        }
+
+        function calcularEcuacion() {
+            const x1 = parseFloat(document.getElementById('x1').value);
+            const x2 = parseFloat(document.getElementById('x2').value);
+            const y1 = parseFloat(document.getElementById('y1').value);
+            const y2 = parseFloat(document.getElementById('y2').value);
+            const xUnits = document.getElementById('xUnits').value || 'unidades';
+            const yUnits = document.getElementById('yUnits').value || 'unidades';
+
+            if (isNaN(x1) || isNaN(x2) || isNaN(y1) || isNaN(y2)) {
+                alert('Ingrese todos los valores de los puntos');
+                return;
+            }
+
+            if (x1 === x2) {
+                alert('X1 y X2 no pueden ser iguales');
+                return;
+            }
+
+            pendiente = (y2 - y1) / (x2 - x1);
+            intercepto = y1 - (pendiente * x1);
+            ecuacionCalculada = true;
+
+            const signo = intercepto >= 0 ? '+' : '';
+            document.getElementById('ecuacionDisplay').textContent =
+                `Y = ${pendiente.toFixed(4)}X ${signo} ${intercepto.toFixed(4)}`;
+            document.getElementById('ecuacionDetalle').textContent =
+                `Pendiente (m): ${pendiente.toFixed(4)} ${yUnits}/${xUnits} | Intercepto (b): ${intercepto.toFixed(4)} ${yUnits}`;
+
+            document.getElementById('ecuacionResults').style.display = 'block';
+            document.getElementById('resultadoY').style.display = 'none';
+            document.getElementById('resultadoX').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'inline-block';
+        }
+
+        function calcularY() {
+            if (!ecuacionCalculada) {
+                alert('Primero calcule la ecuación');
+                return;
+            }
+            const x = parseFloat(document.getElementById('calcX').value);
+            if (isNaN(x)) {
+                alert('Ingrese un valor válido para X');
+                return;
+            }
+            const y = pendiente * x + intercepto;
+            const yUnits = document.getElementById('yUnits').value || 'unidades';
+            const result = document.getElementById('resultadoY');
+            result.textContent = `Y = ${y.toFixed(4)} ${yUnits}`;
+            result.style.display = 'block';
+        }
+
+        function calcularX() {
+            if (!ecuacionCalculada) {
+                alert('Primero calcule la ecuación');
+                return;
+            }
+            if (pendiente === 0) {
+                alert('La pendiente no puede ser cero');
+                return;
+            }
+            const y = parseFloat(document.getElementById('calcY').value);
+            if (isNaN(y)) {
+                alert('Ingrese un valor válido para Y');
+                return;
+            }
+            const x = (y - intercepto) / pendiente;
+            const xUnits = document.getElementById('xUnits').value || 'unidades';
+            const result = document.getElementById('resultadoX');
+            result.textContent = `X = ${x.toFixed(4)} ${xUnits}`;
+            result.style.display = 'block';
+        }
+
+        // ============================================================
+        // ===== CONVERSOR DE UNIDADES =====
+        // ============================================================
+        const conversionFactors = {
+            presion: {
+                pa: 1,
+                kpa: 1000,
+                mpa: 1000000,
+                bar: 100000,
+                mbar: 100,
+                psi: 6894.76,
+                kgcm2: 98066.5,
+                hg: 3386.39,
+                inhg: 3386.39
+            },
+            potencia: {
+                w: 1,
+                kw: 1000,
+                hp: 745.7,
+                cv: 735.5
+            },
+            torque: {
+                nm: 1,
+                kgfm: 9.80665,
+                ftlb: 1.35582,
+                inlb: 0.112985
+            },
+            longitud: {
+                mm: 1,
+                cm: 10,
+                m: 1000,
+                in: 25.4,
+                ft: 304.8
+            }
+        };
+
+        const categoryUnits = {
+            presion: ['pa', 'kpa', 'mpa', 'bar', 'mbar', 'psi', 'kgcm2', 'hg', 'inhg'],
+            potencia: ['w', 'kw', 'hp', 'cv'],
+            torque: ['nm', 'kgfm', 'ftlb', 'inlb'],
+            longitud: ['mm', 'cm', 'm', 'in', 'ft']
+        };
+
+        const unitNames = {
+            pa: 'Pascal (Pa)',
+            kpa: 'Kilopascal (kPa)',
+            mpa: 'Megapascal (MPa)',
+            bar: 'Bar',
+            mbar: 'Millibar (mBar)',
+            psi: 'PSI (lb/in²)',
+            kgcm2: 'kgf/cm²',
+            hg: 'mmHg',
+            inhg: 'inHg',
+            w: 'Watt (W)',
+            kw: 'Kilowatt (kW)',
+            hp: 'Horsepower (HP)',
+            cv: 'Caballo Vapor (CV)',
+            nm: 'Newton-metro (N·m)',
+            kgfm: 'Kilogramo-fuerza metro (kgf·m)',
+            ftlb: 'Pie-libra (ft·lb)',
+            inlb: 'Pulgada-libra (in·lb)',
+            mm: 'Milímetro (mm)',
+            cm: 'Centímetro (cm)',
+            m: 'Metro (m)',
+            in: 'Pulgada (in)',
+            ft: 'Pie (ft)'
+        };
+
+        function cambiarCategoria() {
+            const cat = document.getElementById('converterCategory').value;
+            const units = categoryUnits[cat] || [];
+            const fromSelect = document.getElementById('fromUnit');
+            const toSelect = document.getElementById('toUnit');
+
+            fromSelect.innerHTML = '';
+            toSelect.innerHTML = '';
+
+            units.forEach(u => {
+                const opt1 = document.createElement('option');
+                opt1.value = u;
+                opt1.textContent = unitNames[u] || u;
+                fromSelect.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = u;
+                opt2.textContent = unitNames[u] || u;
+                toSelect.appendChild(opt2);
+            });
+
+            if (units.length > 1) {
+                toSelect.value = units[1];
+            }
+            document.getElementById('converterResult').style.display = 'none';
+        }
+
+        function intercambiarUnidades() {
+            const from = document.getElementById('fromUnit');
+            const to = document.getElementById('toUnit');
+            const temp = from.value;
+            from.value = to.value;
+            to.value = temp;
+            convertirUnidades();
+        }
+
+        function convertirUnidades() {
+            const cat = document.getElementById('converterCategory').value;
+            const from = document.getElementById('fromUnit').value;
+            const to = document.getElementById('toUnit').value;
+            const input = parseFloat(document.getElementById('converterInput').value);
+
+            if (isNaN(input)) {
+                document.getElementById('converterResult').style.display = 'none';
+                return;
+            }
+
+            let resultado = 0;
+            let formula = '';
+
+            if (cat === 'temperatura') {
+                let celsius = input;
+                if (from === 'f') celsius = (input - 32) * 5 / 9;
+                else if (from === 'k') celsius = input - 273.15;
+
+                if (to === 'f') resultado = (celsius * 9 / 5) + 32;
+                else if (to === 'k') resultado = celsius + 273.15;
+                else resultado = celsius;
+
+                if (from === 'c' && to === 'f') formula = `(${input} × 9/5) + 32`;
+                else if (from === 'f' && to === 'c') formula = `(${input} - 32) × 5/9`;
+                else if (from === 'c' && to === 'k') formula = `${input} + 273.15`;
+                else if (from === 'k' && to === 'c') formula = `${input} - 273.15`;
+                else formula = 'Conversión directa';
+
+            } else {
+                const factors = conversionFactors[cat] || {};
+                const fromFactor = factors[from] || 1;
+                const toFactor = factors[to] || 1;
+                const valorEnBase = input * fromFactor;
+                resultado = valorEnBase / toFactor;
+                formula = `${input} ${unitNames[from]} × (${fromFactor.toFixed(2)} / ${toFactor.toFixed(2)})`;
+            }
+
+            document.getElementById('converterResultValue').textContent = resultado.toFixed(6);
+            document.getElementById('converterResultUnit').textContent = unitNames[to] || to;
+            document.getElementById('converterFormula').textContent = 'Fórmula: ' + formula;
+            document.getElementById('converterResult').style.display = 'block';
+        }
+
+        function resetConversor() {
+            document.getElementById('converterInput').value = '';
+            document.getElementById('converterResult').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'none';
+            cambiarCategoria();
+        }
+
+        // ============================================================
+        // ===== IDENTIFICADOR DE COLORES CON CÁMARA =====
+        // ============================================================
+        const cableColors = [
+            { name: 'ROJO', code: 'R', usage: 'Fase L1', rgb: [255, 0, 0] },
+            { name: 'AMARILLO', code: 'Y', usage: 'Fase L2', rgb: [255, 255, 0] },
+            { name: 'AZUL', code: 'B', usage: 'Fase L3', rgb: [0, 0, 255] },
+            { name: 'VERDE', code: 'G', usage: 'Tierra', rgb: [0, 255, 0] },
+            { name: 'NEGRO', code: 'N', usage: 'Fase General', rgb: [0, 0, 0] },
+            { name: 'BLANCO', code: 'W', usage: 'Neutro', rgb: [255, 255, 255] },
+            { name: 'GRIS', code: 'GY', usage: 'Conductor protección', rgb: [128, 128, 128] },
+            { name: 'VIOLETA', code: 'V', usage: 'Señalización', rgb: [156, 39, 176] },
+            { name: 'NARANJA', code: 'O', usage: 'Señalización', rgb: [255, 152, 0] },
+            { name: 'MARRÓN', code: 'BR', usage: 'Señalización', rgb: [121, 85, 72] }
+        ];
+
+        function initCameraElements() {
+            videoElement = document.getElementById('video');
+            canvasElement = document.getElementById('canvas');
+            ctx = canvasElement.getContext('2d');
+        }
+
+        async function startCamera() {
+            try {
+                const status = document.getElementById('cameraStatus');
+                status.className = 'status-indicator active';
+                status.innerHTML = '<span class="dot"></span> Iniciando...';
+
+                const constraints = {
+                    video: {
+                        facingMode: 'environment',
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+                    audio: false
+                };
+
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                videoElement.srcObject = stream;
+                await videoElement.play();
+
+                isCameraRunning = true;
+                isAnalyzing = true;
+
+                document.getElementById('cameraPlaceholder').style.display = 'none';
+                document.getElementById('btnStartCamera').style.display = 'none';
+                document.getElementById('btnStopCamera').style.display = 'inline-block';
+                document.getElementById('btnToggleAnalysis').style.display = 'inline-block';
+                document.getElementById('btnToggleAnalysis').textContent = '⏸ Pausar Análisis';
+
+                status.className = 'status-indicator active';
+                status.innerHTML = '<span class="dot"></span> Cámara activa - Analizando';
+
+                // Iniciar análisis periódico
+                if (analysisInterval) {
+                    clearInterval(analysisInterval);
+                }
+                analysisInterval = setInterval(analyzeColor, 500);
+
+                // Primera análisis inmediata
+                setTimeout(analyzeColor, 200);
+
+                document.getElementById('resetBtn').style.display = 'inline-block';
+
+            } catch (error) {
+                console.error('Error al iniciar cámara:', error);
+                const status = document.getElementById('cameraStatus');
+                status.className = 'status-indicator inactive';
+                status.innerHTML = '<span class="dot"></span> Error: ' + error.message;
+
+                alert('No se pudo acceder a la cámara. Verifica los permisos.\n\n' + error.message);
+            }
+        }
+
+        function stopCamera() {
+            if (analysisInterval) {
+                clearInterval(analysisInterval);
+                analysisInterval = null;
+            }
+
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+
+            if (videoElement) {
+                videoElement.srcObject = null;
+            }
+
+            isCameraRunning = false;
+            isAnalyzing = false;
+
+            document.getElementById('cameraPlaceholder').style.display = 'flex';
+            document.getElementById('cameraPlaceholder').querySelector('p').textContent = 'Cámara detenida';
+            document.getElementById('btnStartCamera').style.display = 'inline-block';
+            document.getElementById('btnStopCamera').style.display = 'none';
+            document.getElementById('btnToggleAnalysis').style.display = 'none';
+
+            const status = document.getElementById('cameraStatus');
+            status.className = 'status-indicator inactive';
+            status.innerHTML = '<span class="dot"></span> Cámara inactiva';
+
+            document.getElementById('resetBtn').style.display = 'none';
+        }
+
+        function toggleAnalysis() {
+            isAnalyzing = !isAnalyzing;
+            const btn = document.getElementById('btnToggleAnalysis');
+            const status = document.getElementById('cameraStatus');
+
+            if (isAnalyzing) {
+                btn.textContent = '⏸ Pausar Análisis';
+                status.innerHTML = '<span class="dot"></span> Cámara activa - Analizando';
+                status.className = 'status-indicator active';
+                // Forzar un análisis inmediato
+                analyzeColor();
+            } else {
+                btn.textContent = '▶️ Reanudar Análisis';
+                status.innerHTML = '<span class="dot" style="animation:none;background:#ff9800;"></span> Análisis pausado';
+                status.className = 'status-indicator active';
+                status.style.background = '#ff9800';
+            }
+        }
+
+        function analyzeColor() {
+            if (!isCameraRunning || !isAnalyzing || !videoElement || !ctx) return;
+
+            try {
+                const video = videoElement;
+                const canvas = canvasElement;
+                const context = ctx;
+
+                // Configurar canvas con el tamaño del video
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+
+                // Dibujar el frame del video en el canvas
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                // Obtener el centro del canvas (donde está el overlay)
+                const centerX = Math.floor(canvas.width / 2);
+                const centerY = Math.floor(canvas.height / 2);
+                const sampleSize = 40;
+                const halfSize = Math.floor(sampleSize / 2);
+
+                // Obtener los datos de píxeles del área central
+                const imageData = context.getImageData(
+                    centerX - halfSize,
+                    centerY - halfSize,
+                    sampleSize,
+                    sampleSize
+                );
+
+                const data = imageData.data;
+                let totalR = 0,
+                    totalG = 0,
+                    totalB = 0;
+                let pixelCount = 0;
+
+                for (let i = 0; i < data.length; i += 4) {
+                    totalR += data[i];
+                    totalG += data[i + 1];
+                    totalB += data[i + 2];
+                    pixelCount++;
+                }
+
+                if (pixelCount === 0) return;
+
+                const avgR = Math.round(totalR / pixelCount);
+                const avgG = Math.round(totalG / pixelCount);
+                const avgB = Math.round(totalB / pixelCount);
+
+                // Actualizar la vista previa del color
+                const colorHex = '#' + [avgR, avgG, avgB].map(c => c.toString(16).padStart(2, '0')).join('');
+                document.getElementById('colorPreview').style.background = colorHex;
+                document.getElementById('colorRgb').textContent = `RGB: ${avgR}, ${avgG}, ${avgB}`;
+
+                // Clasificar el color
+                const result = classifyColor(avgR, avgG, avgB);
+
+                document.getElementById('colorName').textContent = `${result.name} (${result.code})`;
+                document.getElementById('colorConfidence').textContent = `Confianza: ${(result.confidence * 100).toFixed(1)}%`;
+                document.getElementById('colorUsage').innerHTML = `<strong>Uso:</strong> ${result.usage}`;
+
+            } catch (error) {
+                console.error('Error en análisis de color:', error);
+            }
+        }
+
+        function classifyColor(r, g, b) {
+            let bestMatch = null;
+            let bestScore = -1;
+
+            cableColors.forEach(ref => {
+                const [refR, refG, refB] = ref.rgb;
+                const rDiff = Math.abs(r - refR) / 255;
+                const gDiff = Math.abs(g - refG) / 255;
+                const bDiff = Math.abs(b - refB) / 255;
+                const avgDiff = (rDiff + gDiff + bDiff) / 3;
+                const tolerance = 0.25;
+                const score = Math.max(0, 1 - (avgDiff / tolerance));
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = ref;
+                }
+            });
+
+            if (bestMatch) {
+                return {
+                    name: bestMatch.name,
+                    code: bestMatch.code,
+                    usage: bestMatch.usage,
+                    confidence: bestScore
+                };
+            }
+
+            return {
+                name: 'DESCONOCIDO',
+                code: '?',
+                usage: 'No reconocido',
+                confidence: 0
+            };
+        }
+
+        function resetColor() {
+            if (isCameraRunning) {
+                stopCamera();
+            }
+            document.getElementById('colorPreview').style.background = '#888';
+            document.getElementById('colorName').textContent = 'Esperando... (?)';
+            document.getElementById('colorConfidence').textContent = 'Confianza: 0.0%';
+            document.getElementById('colorRgb').textContent = 'RGB: --';
+            document.getElementById('colorUsage').innerHTML = '<strong>Uso:</strong> Acerca la cámara a un cable';
+            document.getElementById('resetBtn').style.display = 'none';
+            document.getElementById('btnStartCamera').style.display = 'inline-block';
+            document.getElementById('btnStopCamera').style.display = 'none';
+            document.getElementById('btnToggleAnalysis').style.display = 'none';
+            document.getElementById('cameraPlaceholder').style.display = 'flex';
+            document.getElementById('cameraPlaceholder').querySelector('p').textContent = 'Presiona "Iniciar Cámara"';
+        }
+
+        // ============================================================
+        // ===== INICIALIZACIÓN =====
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            showScreen('menu');
+            cambiarCategoria();
+            initCameraElements();
+            document.getElementById('resetBtn').style.display = 'none';
+
+            // Verificar compatibilidad con getUserMedia
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                document.getElementById('btnStartCamera').disabled = true;
+                document.getElementById('btnStartCamera').textContent = '📷 Cámara no soportada';
+                document.getElementById('cameraPlaceholder').querySelector('p').textContent =
+                    'Tu navegador no soporta acceso a la cámara. Usa Chrome, Firefox o Edge.';
+            }
+        });
+    </script>
+
+</body>
+</html>
